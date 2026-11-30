@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mis Préstamos</title>
+<style>
+  :root {
+    --verde: #0F5132; --verde2: #198754; --verde-claro: #E8F3EE;
+    --rojo: #B42318; --rojo-claro: #FDECEA; --ambar: #B54708; --ambar-claro: #FEF3E2;
+    --tinta: #1D2421; --gris: #667085; --linea: #E4E7EC; --fondo: #F6F7F6; --blanco: #fff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--fondo); color: var(--tinta);
+    font-family: Roboto, "Segoe UI", system-ui, sans-serif; font-size: 16px; }
+  header { position: sticky; top: 0; z-index: 10; background: var(--verde); color: #fff;
+    display: flex; align-items: center; gap: 8px; padding: 12px 14px; min-height: 56px; }
+  header h1 { font-size: 19px; margin: 0; flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .back { background: none; border: 0; color: #fff; font-size: 24px; padding: 0 8px 0 0; }
+  #sync { font-size: 12px; padding: 4px 8px; border-radius: 12px; background: rgba(255,255,255,.15); white-space: nowrap; }
+  #sync.err { background: #F79009; color: #000; }
+  main { padding: 12px 12px 90px; }
+  nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--linea);
+    display: flex; z-index: 10; padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs button { flex: 1; border: 0; background: none; padding: 8px 0 10px; color: var(--gris); font-size: 12px; }
+  nav.tabs button .i { display: block; font-size: 22px; line-height: 26px; }
+  nav.tabs button.on { color: var(--verde); font-weight: 600; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--linea); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat .k { font-size: 12px; color: var(--gris); }
+  .stat .v { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat.alerta .v { color: var(--rojo); }
+  h2 { font-size: 15px; color: var(--gris); font-weight: 600; margin: 18px 4px 8px; text-transform: uppercase; letter-spacing: .03em; }
+  .item { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--linea);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .item .av { width: 40px; height: 40px; border-radius: 50%; background: var(--verde-claro); color: var(--verde);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+  .item .tx { flex: 1; min-width: 0; }
+  .item .t1 { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .t2 { font-size: 13px; color: var(--gris); margin-top: 2px; }
+  .item .mt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .item .mt small { display: block; font-weight: 400; font-size: 12px; color: var(--gris); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .b-rojo { background: var(--rojo-claro); color: var(--rojo); }
+  .b-ambar { background: var(--ambar-claro); color: var(--ambar); }
+  .b-verde { background: var(--verde-claro); color: var(--verde); }
+  .b-gris { background: #F2F4F7; color: var(--gris); }
+  .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--linea); gap: 10px; }
+  .row:last-child { border-bottom: 0; }
+  .row .k { color: var(--gris); }
+  .row .v { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  label { display: block; font-size: 13px; color: var(--gris); margin: 12px 0 4px; font-weight: 500; }
+  input, select, textarea { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #D0D5DD; border-radius: 10px;
+    background: #fff; color: var(--tinta); font-family: inherit; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--verde2); border-color: transparent; }
+  textarea { min-height: 70px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 600;
+    background: var(--verde); color: #fff; margin-top: 14px; }
+  .btn.sec { background: #fff; color: var(--verde); border: 1px solid var(--verde); }
+  .btn.peligro { background: #fff; color: var(--rojo); border: 1px solid var(--rojo); }
+  .btn:disabled { opacity: .5; }
+  .btns { display: flex; gap: 10px; } .btns .btn { flex: 1; }
+  .fab { position: fixed; right: 18px; bottom: 80px; width: 58px; height: 58px; border-radius: 50%; border: 0;
+    background: var(--verde2); color: #fff; font-size: 30px; box-shadow: 0 4px 12px rgba(0,0,0,.25); z-index: 9; }
+  .seg { display: flex; background: #EAECF0; border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 9px 4px; border-radius: 8px; font-size: 14px; color: var(--gris); }
+  .seg button.on { background: #fff; color: var(--verde); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .preview { background: var(--verde-claro); border-radius: 10px; padding: 12px; margin-top: 14px; font-size: 14px; }
+  .preview b { font-variant-numeric: tabular-nums; }
+  .vacio { text-align: center; color: var(--gris); padding: 40px 20px; }
+  .muted { color: var(--gris); font-size: 13px; }
+  .err { color: var(--rojo); font-size: 14px; margin-top: 8px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: flex; align-items: flex-end; }
+  .modal { background: #fff; width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 18px 16px 24px; }
+  .modal h3 { margin: 0 0 6px; font-size: 18px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #1D2421; color: #fff;
+    padding: 10px 16px; border-radius: 8px; z-index: 60; font-size: 14px; max-width: 90%; text-align: center; }
+  .acciones { display: flex; gap: 8px; margin-top: 10px; }
+  .acciones button { flex: 1; border: 1px solid var(--linea); background: #fff; border-radius: 10px; padding: 10px 4px; font-size: 13px; color: var(--verde); font-weight: 600; }
+  .search { margin-bottom: 10px; }
+  .pago-anulado { opacity: .45; text-decoration: line-through; }
+  ol.pasos { padding-left: 20px; font-size: 14px; line-height: 1.5; } ol.pasos li { margin-bottom: 6px; }
+  code { background: #F2F4F7; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="btnBack" style="display:none" onclick="window.onBack()">&#8592;</button>
+  <h1 id="titulo">Mis Préstamos</h1>
+  <span id="sync"></span>
+</header>
+<main id="vista"></main>
+<nav class="tabs" id="tabs">
+  <button data-t="inicio" onclick="App.tab('inicio')"><span class="i">&#8962;</span>Inicio</button>
+  <button data-t="cobros" onclick="App.tab('cobros')"><span class="i">&#9201;</span>Cobros</button>
+  <button data-t="clientes" onclick="App.tab('clientes')"><span class="i">&#9786;</span>Clientes</button>
+  <button data-t="ajustes" onclick="App.tab('ajustes')"><span class="i">&#9881;</span>Ajustes</button>
+</nav>
+<div id="modal"></div>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
